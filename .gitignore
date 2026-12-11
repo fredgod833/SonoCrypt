@@ -1,0 +1,32 @@
+# Compilation, rapports de test et d'analyse (JaCoCo, SpotBugs, PMD, OWASP)
+target/
+
+# Fichiers de travail écrits par l'analyse Sonar (mvn sonar:sonar) à la racine du projet
+.sonar/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# VS Code, et fichiers Eclipse générés par son extension Java
+.vscode/
+.project
+.classpath
+.settings/
+.factorypath
+
+# Verrous des documents ouverts : LibreOffice et Microsoft Office
+.~lock.*#
+~$*
+
+# Clés (dont la clé GPG de signature des publications) et certificats : jamais dans git
+*.pem
+*.key
+*.asc
+*.gpg
+
+# Fichiers personnels du développeur (notes, mesures, secrets) : jamais dans git
+private/
