@@ -10,7 +10,7 @@
 
     <groupId>com.fgodard</groupId>
     <artifactId>sonocrypt</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0</version>
     <packaging>jar</packaging>
 
     <name>SonoCrypt</name>
@@ -69,6 +69,9 @@
         <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
         <maven-install-plugin.version>3.1.4</maven-install-plugin.version>
         <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
+        <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
+        <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
+        <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
         <jacoco.version>0.8.14</jacoco.version>
         <jacoco.minimum.coverage>0.80</jacoco.minimum.coverage>
         <sonar-maven-plugin.version>5.8.0.7211</sonar-maven-plugin.version>
@@ -289,6 +292,81 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!--
+            Publication sur Maven Central : mvn -Prelease clean deploy, version sans -SNAPSHOT.
+            Ajoute les JAR des sources et de la Javadoc, exigés par Central, et signe chaque fichier par GPG.
+            Secrets hors du projet : le jeton du portail Central dans ~/.m2/settings.xml (serveur « central »),
+            la phrase de passe de la clé GPG demandée par l'agent GPG au moment de la signature.
+            Publication manuelle : les fichiers sont envoyés et vérifiés par le portail, puis publiés
+            par le bouton « Publish » du portail. Une version publiée ne peut plus être retirée ni remplacée.
+        -->
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <version>${maven-source-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>attach-sources</id>
+                                <goals>
+                                    <goal>jar-no-fork</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <version>${maven-javadoc-plugin.version}</version>
+                        <configuration>
+                            <!-- Même contrôle que le rapport du site : la Javadoc publiée doit être sans erreur. -->
+                            <doclint>all,-missing</doclint>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>attach-javadocs</id>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>${maven-gpg-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>${central-publishing-maven-plugin.version}</version>
+                        <!-- Remplace le déploiement standard de Maven par l'envoi au portail Central. -->
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <!-- Attend la validation du portail, sans publier : publication manuelle. -->
+                            <autoPublish>false</autoPublish>
+                            <waitUntil>validated</waitUntil>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 
     <!--
         Rapports du site. Ils relisent les résultats de mvn verify (tests, couverture) sans relancer les tests :
