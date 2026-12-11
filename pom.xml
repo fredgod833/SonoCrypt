@@ -15,6 +15,7 @@
 
     <name>SonoCrypt</name>
     <description>Codage phonétique du français, tolérant aux fautes d'orthographe, pour la recherche approchée de mots.</description>
+    <url>https://github.com/fredgod833/SonoCrypt</url>
     <inceptionYear>2026</inceptionYear>
 
     <licenses>
@@ -30,8 +31,22 @@
         <developer>
             <id>fredgod833</id>
             <name>Frédéric Godard</name>
+            <url>https://github.com/fredgod833</url>
         </developer>
     </developers>
+
+    <!-- Dépôt du code source et suivi des demandes : exigés par Maven Central. -->
+    <scm>
+        <connection>scm:git:https://github.com/fredgod833/SonoCrypt.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/fredgod833/SonoCrypt.git</developerConnection>
+        <url>https://github.com/fredgod833/SonoCrypt/tree/main</url>
+        <tag>HEAD</tag>
+    </scm>
+
+    <issueManagement>
+        <system>GitHub Issues</system>
+        <url>https://github.com/fredgod833/SonoCrypt/issues</url>
+    </issueManagement>
 
     <properties>
         <!--
